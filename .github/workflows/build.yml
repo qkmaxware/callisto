@@ -135,22 +135,36 @@ jobs:
           sudo podman load -i image.tar
           rm image.tar
 
-      # Switch to the upstream hhd-dev project
-      - name: Run Rechunker
+      # Use rpm-ostree from the built image to create bootc chunked layers.
+      - name: Rechunk image with rpm-ostree
         id: rechunk
-        uses: hhd-dev/rechunk@master
-        with:
-          ref: "localhost/${{ env.IMAGE_NAME }}:${{ env.DEFAULT_TAG }}-${{ matrix.edition }}"
-          prev-ref: "${{ env.IMAGE_REGISTRY }}/${{ env.IMAGE_NAME }}:${{ env.DEFAULT_TAG }}-${{ matrix.edition }}"
-          labels: ${{ steps.metadata.outputs.labels }} 
-
-      # Pull the rechunked OCI image back into rootless podman for the GHCR push
-      - name: Load in podman and tag
+        env:
+          SOURCE_IMAGE: "localhost/${{ env.IMAGE_NAME }}:${{ env.DEFAULT_TAG }}-${{ matrix.edition }}"
+          OUTPUT_IMAGE: "localhost/${{ env.IMAGE_NAME }}:rechunked-${{ matrix.edition }}"
+          PREVIOUS_BUILD: "${{ env.IMAGE_REGISTRY }}/${{ env.IMAGE_NAME }}:${{ env.DEFAULT_TAG }}-${{ matrix.edition }}"
         run: |
-          IMAGE=$(podman pull ${{ steps.rechunk.outputs.ref }})
-          sudo rm -rf ${{ steps.rechunk.outputs.location }}
+          sudo podman run --rm --privileged \
+            --volume /var/lib/containers:/var/lib/containers \
+            "${SOURCE_IMAGE}" \
+            rpm-ostree compose build-chunked-oci \
+              --bootc \
+              --format-version=2 \
+              --max-layers=127 \
+              --from="${SOURCE_IMAGE}" \
+              --previous-build="${PREVIOUS_BUILD}" \
+              --output="containers-storage:${OUTPUT_IMAGE}"
+          echo "ref=${OUTPUT_IMAGE}" >> "$GITHUB_OUTPUT"
+
+      # Transfer the chunked image from rootful to rootless podman for publishing.
+      - name: Load in podman and tag
+        env:
+          RECHUNKED_IMAGE: ${{ steps.rechunk.outputs.ref }}
+        run: |
+          sudo podman save "${RECHUNKED_IMAGE}" -o image.tar
+          podman load -i image.tar
+          rm image.tar
           for tag in ${{ steps.metadata.outputs.tags }}; do
-            podman tag $IMAGE ${{ env.IMAGE_NAME }}:$tag
+            podman tag "${RECHUNKED_IMAGE}" "${{ env.IMAGE_NAME }}:$tag"
           done
 
       # These `if` statements are so that pull requests for your custom images do not make it publish any packages under your name without you knowing
