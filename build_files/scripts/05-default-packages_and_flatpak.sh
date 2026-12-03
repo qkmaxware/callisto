@@ -74,18 +74,25 @@ dnf5 -y install glibc.i686 libgcc.i686 mesa-dri-drivers.i686 mesa-vulkan-drivers
 dnf5 -y install gamescope
 
 # Umu launcher, enables proton without requiring Steam
-# Nobara isn't released for Fedora 44. This hopefully won't be an issue for this single package.
-dnf5 -y install nobara-gpg-keys --nogpgcheck \
-    --repofrompath="nobara-temp,https://mirrors.nobaraproject.org/rolling/baseos" \
-    --setopt="nobara-temp.mirrorlist=https://mirrors.nobaraproject.org/rolling/baseos" \
-    --enablerepo="nobara-temp"
-dnf5 -y install umu-launcher \
-    --repofrompath="nobara-temp,https://mirrors.nobaraproject.org/rolling/baseos" \
-    --setopt="nobara-temp.mirrorlist=https://mirrors.nobaraproject.org/rolling/baseos" \
-    --enablerepo="nobara-temp" \
-    --setopt="nobara-temp.gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-nobara-baseos-pubkey-45" \
-    --best
-dnf5 -y remove nobara-gpg-keys
+# Nobara isn't released for Fedora 45. This hopefully won't be an issue for this single package.
+#dnf5 -y install nobara-gpg-keys --nogpgcheck \
+#    --repofrompath="nobara-temp,https://mirrors.nobaraproject.org/rolling/baseos" \
+#    --setopt="nobara-temp.mirrorlist=https://mirrors.nobaraproject.org/rolling/baseos" \
+#    --enablerepo="nobara-temp"
+#dnf5 -y install umu-launcher \
+#    --repofrompath="nobara-temp,https://mirrors.nobaraproject.org/rolling/baseos" \
+#    --setopt="nobara-temp.mirrorlist=https://mirrors.nobaraproject.org/rolling/baseos" \
+#    --enablerepo="nobara-temp" \
+#    --setopt="nobara-temp.gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-nobara-baseos-pubkey-44" \
+#    --best
+#dnf5 -y remove nobara-gpg-keys
+git clone --depth=1 --recurse-submodules https://github.com/Open-Wine-Components/umu-launcher
+cd umu-launcher
+./configure.sh --prefix=/usr/local
+make
+make install
+cd ..
+rm -rf umu-launcher
 
 dnf5 -y install winetricks
 
