@@ -83,7 +83,7 @@ dnf5 -y install umu-launcher \
     --repofrompath="nobara-temp,https://mirrors.nobaraproject.org/rolling/baseos" \
     --setopt="nobara-temp.mirrorlist=https://mirrors.nobaraproject.org/rolling/baseos" \
     --enablerepo="nobara-temp" \
-    --setopt="nobara-temp.gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-nobara-baseos-pubkey-44" \
+    --setopt="nobara-temp.gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-nobara-baseos-pubkey-45" \
     --best
 dnf5 -y remove nobara-gpg-keys
 
