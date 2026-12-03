@@ -86,13 +86,6 @@ dnf5 -y install gamescope
 #    --setopt="nobara-temp.gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-nobara-baseos-pubkey-44" \
 #    --best
 #dnf5 -y remove nobara-gpg-keys
-git clone --depth=1 --recurse-submodules https://github.com/Open-Wine-Components/umu-launcher
-cd umu-launcher
-./configure.sh --prefix=/usr/local
-make
-make install
-cd ..
-rm -rf umu-launcher
 
 dnf5 -y install winetricks
 
