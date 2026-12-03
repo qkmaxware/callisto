@@ -141,7 +141,7 @@ jobs:
         env:
           SOURCE_IMAGE: "localhost/${{ env.IMAGE_NAME }}:${{ env.DEFAULT_TAG }}-${{ matrix.edition }}"
           OUTPUT_IMAGE: "localhost/${{ env.IMAGE_NAME }}:rechunked-${{ matrix.edition }}"
-          PREVIOUS_BUILD: "${{ env.IMAGE_REGISTRY }}/${{ env.IMAGE_NAME }}:${{ env.DEFAULT_TAG }}-${{ matrix.edition }}"
+          PREVIOUS_BUILD: "docker://${{ env.IMAGE_REGISTRY }}/${{ env.IMAGE_NAME }}:${{ env.DEFAULT_TAG }}-${{ matrix.edition }}"
         run: |
           sudo podman run --rm --privileged \
             --volume /var/lib/containers:/var/lib/containers \
